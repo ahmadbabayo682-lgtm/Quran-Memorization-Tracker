@@ -24,3 +24,19 @@ func LoadSetting() (models.Settings, error) {
 	err = json.NewDecoder(file).Decode(&s)
 	return s, err
 }
+
+/*func SaveLanguage(language string) error {
+	return os.WriteFile(
+		"language.txt",
+		[]byte(language),
+		0644,
+	)
+}
+
+func LoadLanguage() string {
+	data, err := os.ReadFile("language.txt")
+	if err != nil {
+		return "en"
+	}
+	return string(data)
+}*/

@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"expense-app/data"
+	//	"expense-app/data"
 	"expense-app/models"
 	"fmt"
 	"image/color"
@@ -15,22 +15,44 @@ import (
 	"fyne.io/fyne/v2/widget"
 )
 
-func HomePage(w fyne.Window, userName string,
+var user []models.User
+var currentAccount models.Account
+
+func HomePage(w fyne.Window, userName string, recordType string,
 	expenses *[]models.Expense,
 	onSwitchUser func(),
 	onDeleteUser func(),
 
 	onSave func(),
+	onBack func(),
 
 ) fyne.CanvasObject {
-	bg := canvas.NewRectangle(color.NRGBA{6, 22, 120, 255})
-	studentLabel := widget.NewLabel(
-		"Student: " + userName,
+	headerBag := canvas.NewRectangle(color.RGBA{20, 90, 60, 255})
+	headerBag.SetMinSize(fyne.NewSize(20, 70))
+	content := container.NewVBox()
+
+	titleText := "Tahfeez Records"
+	if recordType == "Revision" {
+		titleText = "Revision Records"
+	}
+
+	title := canvas.NewText(titleText, color.White)
+	title.Alignment = fyne.TextAlignCenter
+	title.TextSize = 26
+	title.TextStyle.Bold = true
+
+	studentLabel := canvas.NewText(
+		"Student: "+userName,
+		color.RGBA{0, 120, 255, 255},
 	)
+	studentLabel.TextSize = 18
+	studentLabel.TextStyle = fyne.TextStyle{
+		Bold: true,
+	}
 	selectedIndex := -1
 
 	nameEntry := widget.NewEntry()
-	nameEntry.SetPlaceHolder("Surah & Aayah, eg: Baqarah, 1 - 10")
+	nameEntry.SetPlaceHolder("Surah & Aayah, eg: Baqarah 1-10")
 
 	priceEntry := widget.NewEntry()
 	priceEntry.SetPlaceHolder("Pages Memorised, eg; 2 or 1 or 0.5")
@@ -102,7 +124,7 @@ func HomePage(w fyne.Window, userName string,
 		selectedIndex = id
 	}
 
-	deleteBtn := widget.NewButton("Delete Record", func() {
+	deleteBtn := NewDeleteButton("Delete Records", func() {
 		if selectedIndex == -1 {
 			return
 		}
@@ -116,7 +138,7 @@ func HomePage(w fyne.Window, userName string,
 		onSave()
 	})
 
-	addButton := widget.NewButton(
+	addButton := NewCreateButton(
 		"Add Records",
 		func() {
 			price, err := strconv.ParseFloat(
@@ -145,14 +167,14 @@ func HomePage(w fyne.Window, userName string,
 
 	updateUI()
 
-	onSwitchUserButton := widget.NewButton(
+	/*onSwitchUserButton := widget.NewButton(
 		"Switch Student",
 		func() {
 			onSwitchUser()
 		},
-	)
+	)*/
 
-	deleteUserBtn := widget.NewButton(
+	deleteUserBtn := NewDeleteButton(
 		"Delete This Student",
 		func() {
 			dialog.NewConfirm(
@@ -162,14 +184,21 @@ func HomePage(w fyne.Window, userName string,
 					if ok {
 						onDeleteUser()
 					}
+					remainingUser := make([]models.User, 0, len(user))
+					for _, u := range user {
+						if u.Teacher != currentAccount.Username {
+							remainingUser = append(remainingUser, u)
+						}
+					}
+					user = remainingUser
 				},
 				w,
 			).Show()
 		},
 	)
 
-	deleteAllExBtn := widget.NewButton(
-		"Delete All Record",
+	deleteAllExBtn := NewCreateButton(
+		"Delete All Records",
 		func() {
 			dialog.NewConfirm(
 				"Delete All Records",
@@ -187,57 +216,45 @@ func HomePage(w fyne.Window, userName string,
 		},
 	)
 
-	backupButton := widget.NewButton(
-		"Backup Data",
-		func() {
-			err := data.CreateBackup()
-			if err != nil {
-				dialog.ShowError(err, w)
-				return
-			}
-			dialog.ShowInformation(
-				"Bakup",
-				"Coming soon",
-				w,
-			)
-		},
-	)
+	/*	backupButton := widget.NewButton(
+			"Backup Data",
+			func() {
+				err := data.CreateBackup()
+				if err != nil {
+					dialog.ShowError(err, w)
+					return
+				}
+				dialog.ShowInformation(
+					"Bakup",
+					"Coming soon",
+					w,
+				)
+			},
+		)
 
-	/*restoreButton := widget.NewButton(
-		"Restore Backup",
-		func() {
-			err := data.CreateBackup()
-			if err != nil {
-				dialog.ShowError(err, w)
-				return
-			}
-			dialog.ShowInformation(
-				"Restore",
-				"Backup restored successfully",
-				w,
-			)
-		},
-	)*/
-
-	title := canvas.NewText(
-		"Student Records",
-		color.RGBA{255, 152, 0, 255},
-	)
-	title.TextSize = 24
-	title.TextStyle.Bold = true
+		/*restoreButton := widget.NewButton(
+			"Restore Backup",
+			func() {
+				err := data.CreateBackup()
+				if err != nil {
+					dialog.ShowError(err, w)
+					return
+				}
+				dialog.ShowInformation(
+					"Restore",
+					"Backup restored successfully",
+					w,
+				)
+			},
+		)*/
 
 	btn1 := container.NewGridWithColumns(
-		3,
+		2,
 		addButton,
-		deleteBtn,
-		onSwitchUserButton,
-	)
-
-	btn2 := container.NewGridWithColumns(
-		3,
 		deleteAllExBtn,
+		deleteBtn,
 		deleteUserBtn,
-		backupButton,
+		//onSwitchUserButton,
 	)
 
 	totalCard := widget.NewCard(
@@ -247,7 +264,6 @@ func HomePage(w fyne.Window, userName string,
 	)
 
 	page := container.NewVBox(
-		title,
 		studentLabel,
 		nameEntry,
 		priceEntry,
@@ -255,12 +271,19 @@ func HomePage(w fyne.Window, userName string,
 		list,
 		totalCard,
 		countLabel,
-		btn2,
-		//restoreButton,
-		//exportPdfBtn,
 	)
-	return container.NewMax(
-		bg,
+	backButton := NewLogoutButton(func() {
+		onBack()
+	})
+	header := container.NewStack(
+		headerBag,
+		container.NewPadded(title),
+	)
+	return container.NewVBox(
+		header,
 		page,
+		content,
+		widget.NewLabel(""),
+		backButton,
 	)
 }

@@ -7,7 +7,8 @@ import (
 )
 
 func SettingsPage(onDark func(), onLight func()) fyne.CanvasObject {
-	title := widget.NewLabel("Settings")
+
+	title := widget.NewLabel("setting")
 
 	darkMode := widget.NewCheck(
 		"Dark Mode",
@@ -21,7 +22,7 @@ func SettingsPage(onDark func(), onLight func()) fyne.CanvasObject {
 	)
 
 	return container.NewVBox(
-		//widget.NewLabel("Settings"),
+		widget.NewLabel("Language"),
 		title,
 		darkMode,
 	)

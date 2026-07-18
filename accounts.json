@@ -1,0 +1,42 @@
+[
+ {
+  "Username": "admin",
+  "Password": "1234",
+  "Role": "admin"
+ },
+ {
+  "Username": "BASIC 1",
+  "Password": "1111",
+  "Role": "teacher"
+ },
+ {
+  "Username": "BASIC 2",
+  "Password": "2222",
+  "Role": "teacher"
+ },
+ {
+  "Username": "BASIC 8",
+  "Password": "8888",
+  "Role": "teacher"
+ },
+ {
+  "Username": " BASIC 9",
+  "Password": "9999",
+  "Role": "teacher"
+ },
+ {
+  "Username": "parent1",
+  "Password": "1111",
+  "Role": "parent"
+ },
+ {
+  "Username": "SSS 9",
+  "Password": "999999",
+  "Role": "teacher"
+ },
+ {
+  "Username": "حلقة الإمام ابن كثير",
+  "Password": "2222",
+  "Role": "teacher"
+ }
+]

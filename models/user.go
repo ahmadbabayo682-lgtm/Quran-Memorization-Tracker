@@ -1,6 +1,11 @@
 package models
 
 type User struct {
-	Name     string
-	Expenses []Expense
+	ID              int
+	Name            string
+	Teacher         string
+	Expenses        []Expense
+	RevisionRecords []Expense
+	AcademicRecords []AcademicRecord
+	ParentUsername  string `json:"parent_username"`
 }

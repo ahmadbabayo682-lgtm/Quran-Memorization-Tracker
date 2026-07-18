@@ -3,7 +3,6 @@ package data
 import (
 	"encoding/json"
 	"expense-app/models"
-	"io"
 	"os"
 )
 
@@ -17,17 +16,18 @@ func SaveUser(users []models.User) error {
 	return json.NewEncoder(file).Encode(users)
 }
 
-func loadUser() ([]models.User, error) {
+/*func loadUser() ([]models.User, error) {
 	var users []models.User
 	file, err := os.Open("users.json")
 	if err != nil {
 		return users, err
 	}
 	defer file.Close()
-
 	err = json.NewDecoder(file).Decode(&users)
 	return users, err
 }
+
+/*
 func CreateBackup() error {
 	source, err := os.Open("users.json")
 	if err != nil {
@@ -58,3 +58,4 @@ func RestoreBackup() error {
 	_, err = io.Copy(userFile, backup)
 	return err
 }
+*/
